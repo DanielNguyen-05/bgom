@@ -1,0 +1,5 @@
+# Ablation 5b: only real occlusions in the (Kubric) data, found from labels.
+_base_: ../base.yaml
+output_dir: runs/a5_occ_data
+occlusion:
+  source: data

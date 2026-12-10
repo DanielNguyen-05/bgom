@@ -1,0 +1,39 @@
+# Tiny CPU configuration for the synthetic feature world (tests / smoke run only).
+_base_: base.yaml
+output_dir: runs/synthetic_smoke
+data:
+  train_manifest: data/synthetic/train/manifest.jsonl
+  val_manifest: data/synthetic/val/manifest.jsonl
+  seq_len: 24
+  window_stride: 24
+  num_workers: 0
+  batch_size: 16
+  feature_dim: 32
+  grid: [8, 16]
+model:
+  num_slots: 4
+  slot_dim: 32
+  footprint_dim: 32
+  head_hidden: 64
+  dynamics: {width: 64, depth: 2, heads: 4}
+occlusion:
+  min_steps: 2
+  max_steps: 8
+  min_obj_mass: 2.0
+train:
+  max_steps: 300
+  warmup_steps: 50
+  lr: 1.0e-3
+  log_every: 50
+  eval_every: 150
+  ckpt_every: 150
+  amp: none
+loss:
+  roll_curriculum_steps: 200
+stage1:
+  max_steps: 300
+  lr: 1.0e-3
+  warmup_steps: 50
+  decoder_hidden: 128
+  decoder_layers: 3
+  iters: 3

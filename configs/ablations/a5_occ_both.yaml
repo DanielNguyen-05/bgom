@@ -1,0 +1,5 @@
+# Ablation 5c: real + feature-space occlusions.
+_base_: ../base.yaml
+output_dir: runs/a5_occ_both
+occlusion:
+  source: both

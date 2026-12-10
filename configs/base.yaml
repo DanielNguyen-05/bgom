@@ -1,0 +1,105 @@
+# Default BGOM configuration (stage 2). Matches the block-design doc:
+# frozen V-JEPA 2 ViT-L features, T steps x N=256 patches x D=1024,
+# K=8 slots (7 objects + 1 background), belief dim d=128.
+seed: 0
+output_dir: runs/bgom_default
+
+data:
+  # Manifest written by `bgom extract`, see bgom/features/extract.py (one JSON line per video).
+  train_manifest: data/features/kubric_train/manifest.jsonl
+  val_manifest: data/features/kubric_val/manifest.jsonl
+  seq_len: 48            # time steps per window (1 step = 1 tubelet = 2 frames; 48 steps = 12 s at 8 fps)
+  window_stride: 8       # stride between candidate windows inside a long video
+  num_workers: 8
+  batch_size: 16
+  feature_dim: 1024      # D (1024 for V-JEPA 2 ViT-L, 768 for DINOv2-B ...)
+  grid: [16, 16]         # patch grid -> N = 256
+  load_labels: true      # load segmentation/visibility arrays if the manifest has them
+
+model:
+  num_slots: 8           # K
+  slot_dim: 128          # d
+  bg_mode: fixed         # fixed: slot 0 is background | auto: largest-mass slot at t=0 | none
+  memory_unit: slot      # slot | patch  (ablation 7)
+  patch_regions: [4, 4]  # only for memory_unit=patch -> K = 16 fixed regions
+  stage1_ckpt: null      # path to stage-1 checkpoint (slot reader W_k, W_v, init)
+  freeze_kv: true        # freeze W_k, W_v (+ input norm/MLP) from stage 1
+  train_wq: false        # design doc trains W_q; default frozen (from stage 1) to avoid collapse, see README
+  read_stopgrad: true    # no gradient through the read's attention into the belief (anti-collapse)
+  read_iters: 1          # observation read iterations (design: 1, query = prior)
+  init_iters: 3          # slot-attention iterations to initialise beliefs at t=0
+  dynamics:
+    width: 256
+    depth: 4
+    heads: 4
+    mlp_ratio: 4.0
+    dropout: 0.0
+  gate: kalman           # kalman | sigmoid | none   (ablation 1)
+  r_inputs: [c, m, logS] # subset/superset of [c, m, logS, err]  (ablations 2, 9)
+  q_mode: learned        # learned | const | zero   (ablation 4)
+  q_input: mu            # mu | dyn_hidden (interaction-aware Q, risk mitigation)
+  footprint_dim: 64
+  logvar_min: -9.0       # hard clamp on log-variances for numerical safety
+  logvar_max: 9.0
+  init_logS: -2.0        # initial log Sigma_0
+  head_hidden: 256
+
+loss:
+  lambda_filt: 1.0
+  lambda_roll: 0.5
+  lambda_occ: 1.0
+  lambda_pi: 0.1
+  lambda_floor: 0.01
+  lambda_vis: 0.0        # >0 enables BCE(gate, visibility)  (ablation 6)
+  floor_logvar: -6.0     # L_floor penalises log R, log Q below this
+  roll_max_h: 4          # final open-loop horizon
+  roll_curriculum_steps: 20000   # h grows linearly 1 -> roll_max_h over these steps
+  stopgrad_target: true  # observation targets are stop-gradient
+  skip_bg_in_loss: false
+
+occlusion:
+  source: feature        # none | data | feature | both   (ablation 5)
+  prob: 0.5              # fraction of batch items that receive an artificial occlusion
+  min_steps: 2           # tau in time steps (1 step = 2 frames; 0.5 s at 8 fps)
+  max_steps: 32          # 8 s when features are extracted at 8 fps (1 step = 0.25 s)
+  dilate: 1              # dilate object mask by this many patches
+  static_occluder: true  # occluder covers the union of the object's mask over the window
+  min_obj_mass: 4.0      # minimum attention mass (in patches) for a slot to be a target
+  reappear_steps: 2      # number of steps after reappearance scored by L_occ
+
+surprise:
+  kind: nll              # nll | nll_nosigma | l1   (ablation 3)
+  exclude_bg: true
+  reduce_time: max       # max | mean
+  skip_first: 1          # ignore the first step(s) (belief initialisation)
+
+train:
+  stage: 2
+  max_steps: 60000
+  lr: 3.0e-4
+  weight_decay: 0.05
+  warmup_steps: 2000
+  grad_clip: 1.0
+  amp: bf16              # bf16 | fp16 | none (filter maths always runs in fp32)
+  log_every: 50
+  eval_every: 2000
+  ckpt_every: 5000
+  compile: false
+  wandb: false
+  wandb_project: bgom
+  resume: null
+
+stage1:
+  max_steps: 100000
+  lr: 4.0e-4
+  warmup_steps: 5000
+  decoder_hidden: 1024
+  decoder_layers: 3
+  iters: 3
+  predictor_depth: 1     # SAVi-style transformer predictor between frames
+  temporal_sim_weight: 0.0   # optional VideoSAUR temporal-similarity loss (not used by default)
+
+eval:
+  batch_size: 8
+  intphys2_root: data/IntPhys2
+  intphys2_features: data/features/intphys2_main/manifest.jsonl

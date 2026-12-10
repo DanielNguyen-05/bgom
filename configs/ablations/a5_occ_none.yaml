@@ -1,0 +1,7 @@
+# Ablation 5a: no artificial occlusion objective.
+_base_: ../base.yaml
+output_dir: runs/a5_occ_none
+occlusion:
+  source: none
+loss:
+  lambda_occ: 0.0

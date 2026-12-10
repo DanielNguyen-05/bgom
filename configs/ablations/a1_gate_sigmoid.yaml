@@ -1,0 +1,6 @@
+# Ablation 1b: TSA-style free sigmoid gate with the same inputs as g_R (same #params),
+# instead of the Kalman gain. Sigma is still propagated so NLL surprise stays comparable.
+_base_: ../base.yaml
+output_dir: runs/a1_gate_sigmoid
+model:
+  gate: sigmoid

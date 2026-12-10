@@ -1,0 +1,10 @@
+# Ablation 8: DINOv2-B per-frame features (768-d, 16x16 patches at 224 px).
+# Needs its own feature extraction (--encoder dinov2) and its own stage-1 checkpoint.
+_base_: ../base.yaml
+output_dir: runs/a8_dinov2
+data:
+  feature_dim: 768
+  train_manifest: data/features_dinov2/kubric_train/manifest.jsonl
+  val_manifest: data/features_dinov2/kubric_val/manifest.jsonl
+model:
+  stage1_ckpt: runs/stage1_dinov2/stage1_final.pt

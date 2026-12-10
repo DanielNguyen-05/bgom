@@ -1,0 +1,23 @@
+# Python / envs
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+# Large or licensed data: never push (IntPhys 2 licence = evaluation only)
+# (no trailing slash: on the cluster these are SYMLINKS to /media02, and `data/` would not match a symlink)
+/data
+/.cache
+/containers
+# Experiment outputs
+/runs
+/results
+logs/*
+!logs/.gitkeep
+wandb/
+.DS_Store
+# Old layout kept after the refactor (delete once the new one is verified)
+_legacy/
+# Queue files are generated per experiment; keep only the README
+queues/*
+!queues/README.md

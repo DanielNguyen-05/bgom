@@ -1,0 +1,8 @@
+# Ablation 7: memory unit = fixed spatial regions (4x4 grid of patches) instead of object slots.
+_base_: ../base.yaml
+output_dir: runs/a7_patch_memory
+model:
+  memory_unit: patch
+  patch_regions: [4, 4]
+loss:
+  lambda_pi: 0.0

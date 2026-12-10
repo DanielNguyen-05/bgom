@@ -1,0 +1,5 @@
+# Ablation 4b: constant learned process noise (independent of the belief).
+_base_: ../base.yaml
+output_dir: runs/a4_q_const
+model:
+  q_mode: const

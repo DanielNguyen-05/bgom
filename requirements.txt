@@ -1,0 +1,19 @@
+# GPU cluster environment (conda env, Python 3.12):  pip install -r requirements.txt && pip install -e .
+# (or simply: bash slurm/setup_env.sh). On a Mac use: pip install -e ".[dev]".
+#
+# torch is pinned WITH its CUDA tag: gpu01/gpu02 have driver 525 (max CUDA 12.0), so CUDA 12.x builds
+# fail there (cuDNN NOT_INITIALIZED). The cu118 build runs on every node. Without the pin, installing
+# another package can silently replace torch by a CUDA 12 build.
+--extra-index-url https://download.pytorch.org/whl/cu118
+torch==2.7.1+cu118
+numpy>=1.24
+pyyaml>=6.0
+# feature extraction / V-JEPA 2 baseline
+transformers>=4.53,<5  # VJEPA2Model.get_vision_features
+av>=12                 # PyAV video decoding (wheel ships its own FFmpeg; torchcodec would need system FFmpeg)
+imageio>=2.31          # Kubric PNG frames / segmentation
+pillow>=10.0
+# logging, plots, tests
+wandb                  # train.wandb=true (offline on compute nodes, `wandb sync` from the login node)
+matplotlib             # bgom plot
+pytest

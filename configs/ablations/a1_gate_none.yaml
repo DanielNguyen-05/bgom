@@ -1,0 +1,6 @@
+# Ablation 1a: no gate / no memory - the belief is overwritten by every observation
+# (closest to a memoryless predictor such as the original V-JEPA 2 one).
+_base_: ../base.yaml
+output_dir: runs/a1_gate_none
+model:
+  gate: none

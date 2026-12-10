@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bgom"
+version = "0.1.0"
+description = "Belief-Gated Object Memory for JEPA world models (research code)"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.3", "numpy>=1.24", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+# Feature extraction / V-JEPA 2 baseline (GPU server)
+extract = ["transformers>=4.53,<5", "av>=12", "imageio>=2.31", "pillow>=10.0"]
+# Logging, plots, tests
+dev = ["wandb", "matplotlib", "pytest"]
+
+[project.scripts]
+bgom = "bgom.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bgom*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

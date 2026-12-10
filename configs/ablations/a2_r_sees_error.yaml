@@ -1,0 +1,6 @@
+# Ablation 2 (main hypothesis RQ2): R also sees the prediction error log (o - mu_bar)^2.
+# Expected: the model learns to "explain away" disappearances -> open_vanish no longer surprising.
+_base_: ../base.yaml
+output_dir: runs/a2_r_sees_error
+model:
+  r_inputs: [c, m, logS, err]

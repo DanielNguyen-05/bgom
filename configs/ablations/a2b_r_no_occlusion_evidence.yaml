@@ -1,0 +1,5 @@
+# Ablation 2b: R without the occlusion evidence c (only m and log Sigma).
+_base_: ../base.yaml
+output_dir: runs/a2b_r_no_c
+model:
+  r_inputs: [m, logS]

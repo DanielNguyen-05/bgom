@@ -1,0 +1,5 @@
+# Ablation 9: remove the attention mass m from the inputs of g_R (shortcut check).
+_base_: ../base.yaml
+output_dir: runs/a9_no_m
+model:
+  r_inputs: [c, logS]

@@ -1,0 +1,6 @@
+# Risk mitigation (collisions): Q computed from the dynamics transformer hidden state, so it
+# can depend on slot interactions.
+_base_: ../base.yaml
+output_dir: runs/a4c_q_interaction
+model:
+  q_input: dyn_hidden

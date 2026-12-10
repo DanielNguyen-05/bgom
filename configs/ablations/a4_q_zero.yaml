@@ -1,0 +1,5 @@
+# Ablation 4a: no process noise (Sigma cannot grow while hidden).
+_base_: ../base.yaml
+output_dir: runs/a4_q_zero
+model:
+  q_mode: zero

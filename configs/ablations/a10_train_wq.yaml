@@ -1,0 +1,7 @@
+# Design-doc variant: train W_q (and v2s) in stage 2 with gradients through the read.
+# Watch for collapse (attention becomes uniform, every observation the global mean).
+_base_: ../base.yaml
+output_dir: runs/a10_train_wq
+model:
+  train_wq: true
+  read_stopgrad: false

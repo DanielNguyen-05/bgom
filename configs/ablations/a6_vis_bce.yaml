@@ -1,0 +1,8 @@
+# Ablation 6: supervise the gate with visibility labels (BCE). Only for comparison: the
+# proposal claims the self-learned gate gets close to this.
+_base_: ../base.yaml
+output_dir: runs/a6_vis_bce
+occlusion:
+  source: both
+loss:
+  lambda_vis: 1.0

@@ -1,0 +1,11 @@
+# Stage 1: slot learning on frozen V-JEPA 2 features (feature-reconstruction decoder).
+_base_: base.yaml
+output_dir: runs/stage1
+data:
+  seq_len: 8             # short windows are enough to learn slots
+  window_stride: 4
+  batch_size: 32
+train:
+  amp: bf16
+  log_every: 100
+  ckpt_every: 5000
