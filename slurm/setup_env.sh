@@ -9,8 +9,11 @@ source slurm/cluster.env
 source "$CONDA_ROOT/etc/profile.d/conda.sh"
 conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main >/dev/null 2>&1 || true
 conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r >/dev/null 2>&1 || true
-if [ ! -d "$CONDA_ROOT/envs/$CONDA_ENV" ]; then conda create -n "$CONDA_ENV" python=3.12 -y; fi
-conda activate "$CONDA_ENV"
+# The env may live outside $CONDA_ROOT/envs (envs_dirs in ~/.condarc), so test by activating it.
+if ! conda activate "$CONDA_ENV" 2>/dev/null; then
+  conda create -n "$CONDA_ENV" python=3.12 -y
+  conda activate "$CONDA_ENV"
+fi
 echo "python: $(which python)"
 pip install -r requirements.txt
 pip install -e . --no-deps
