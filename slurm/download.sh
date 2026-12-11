@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# LOGIN NODE (needs internet; not a Slurm job), after setup_env.sh and setup_storage.sh:
-#   bash slurm/download.sh
-# Downloads IntPhys 2 (unless already copied with rsync), V-JEPA 2 / DINOv2 weights, the Kubric image.
+# LOGIN NODE (needs internet; not a Slurm job), after setup_env.sh and setup_storage.sh.
+# Long: run it so that closing SSH does not kill it:
+#   nohup bash slurm/download.sh > logs/download.log 2>&1 &      (then: tail -f logs/download.log)
+# Downloads IntPhys 2 (files already there are skipped), V-JEPA 2 / DINOv2 weights, the Kubric image.
 set -eo pipefail
 cd "$(dirname "$0")/.."
 source slurm/cluster.env
@@ -23,10 +24,11 @@ print(snapshot_download(**kw))
 PY
   fi
 }
-[ -f data/IntPhys2/Main/metadata.csv ] || hf_download facebook/IntPhys2 --repo-type dataset --local-dir data/IntPhys2
+# Always call it: files already downloaded are skipped, an interrupted download is completed.
+hf_download facebook/IntPhys2 --repo-type dataset --local-dir data/IntPhys2
 hf_download facebook/vjepa2-vitl-fpc64-256
 hf_download facebook/dinov2-base           # only for ablation a8
-echo "IntPhys2 Main videos: $(ls data/IntPhys2/Main/Videos | wc -l) (expect 1012)"
+echo "IntPhys2 videos: Main $(ls data/IntPhys2/Main/Videos | wc -l)/1012, HeldOut $(ls data/IntPhys2/HeldOut/Videos | wc -l)/344"
 
 # Kubric image for Apptainer/Singularity
 load_apptainer
